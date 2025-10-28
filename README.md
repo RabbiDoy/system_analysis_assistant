@@ -13,19 +13,20 @@
 ## 📁 项目结构
 
 ```
-system_analysis/
-├── main.py                     # 旧版主入口（已废弃）
+.
+├── main.py
+├── example.py
+├── streamlit_app.py            # 可选的Streamlit前端
 ├── core/                       # 核心功能模块
-│   ├── __init__.py            # 模块导出
+│   ├── __init__.py            # 模块导出（便捷函数）
 │   ├── system_monitor.py      # 系统监控
 │   ├── advisor.py             # AI建议引擎
 │   ├── history_manager.py     # 历史记录管理
 │   └── utils.py               # 工具函数
-├── config/                     # 配置文件
-│   └── settings.json          # 系统配置
-├── data/                       # 数据存储
+├── config/                     # 配置文件目录（默认路径: ./config/settings.json）
+│   └── settings.example.json   # 示例配置
+├── data/                       # 数据存储（默认路径: ./data/history.json）
 │   └── history.json           # 对话历史
-├── tests/                      # 测试文件（可选）
 └── README.md                   # 项目说明
 ```
 
@@ -65,16 +66,19 @@ streamlit run streamlit_app.py
 
 ### 3. 基础使用示例
 
-运行example.py
+运行 example.py
 
 ```python
 from core import (
     get_status,
+    get_top_processes,
+    get_system_uptime,
     auto_advise,
     user_advise,
     get_history_list,
     switch_conversation,
-    create_conversation
+    create_conversation,
+    delete_conversation
 )
 
 # 1. 获取系统状态
@@ -82,6 +86,10 @@ status = get_status()
 print(f"CPU: {status['cpu']}%")
 print(f"内存: {status['memory']}%")
 print(f"摘要: {status['summary']}")
+
+# 可选：获取运行时长
+uptime = get_system_uptime()
+print(f"系统运行时间: {uptime}")
 
 # 2. 获取AI建议
 conv_id, advice = auto_advise(status)
@@ -100,6 +108,9 @@ for conv in history:
 messages = switch_conversation(conv_id)
 for msg in messages:
     print(f"{msg['role']}: {msg['content'][:50]}...")
+
+# 6. 删除对话（演示）
+# delete_conversation(conv_id)
 ```
 
 ## 📚 核心API文档
@@ -207,27 +218,23 @@ print(response)
 
 ## ⚙️ 配置说明
 
-`config/settings.json` 配置项：
+`config/settings.json` 配置项（默认由 `core.utils.load_config` 使用）：
 
 ```json
 {
-  "llm": {
-    "api_key": "your-api-key",      // API密钥
-    "model": "gpt-3.5-turbo",       // 模型名称
-    "base_url": "https://...",      // API基础URL
-    "temperature": 0.7,             // 温度参数
-    "max_tokens": 1000              // 最大token数
-  },
-  "monitoring": {
-    "update_interval": 5,           // 更新间隔(秒)
-    "cpu_warning_threshold": 80,    // CPU告警阈值
-    "memory_warning_threshold": 85, // 内存告警阈值
-    "disk_warning_threshold": 90    // 磁盘告警阈值
-  },
-  "data": {
-    "history_path": "./data/history.json",  // 历史记录路径
-    "max_conversations": 100                 // 最大对话数
-  }
+    "llm": {
+        "api_key": "",                  // 请填入你的API Key
+        "model": "gpt-3.5-turbo",
+        "base_url": "https://api.openai.com/v1",
+        "temperature": 0.7,
+        "max_tokens": 1000
+    },
+    "monitoring": {
+        "update_interval": 5,
+        "cpu_warning_threshold": 80,
+        "memory_warning_threshold": 85,
+        "disk_warning_threshold": 90
+    }
 }
 ```
 
