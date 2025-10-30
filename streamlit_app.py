@@ -883,13 +883,14 @@ def main():
         # Get advice button
         if st.button("💡 获取建议", use_container_width=True, key="get_advice"):
             status = st.session_state.status or refresh_status()
-            if mock_mode:
-                conv_id, advice = mock_auto_advise(status)
-            else:
-                conv_id, advice = auto_advise(status)
-            st.session_state.history = refresh_history()
-            st.session_state.current_conv = conv_id
-            st.session_state.messages = switch_conversation(conv_id)
+            with st.spinner("🤖 正在分析系统状态生成建议"):
+                if mock_mode:
+                    conv_id, advice = mock_auto_advise(status)
+                else:
+                    conv_id, advice = auto_advise(status)
+                st.session_state.history = refresh_history()
+                st.session_state.current_conv = conv_id
+                st.session_state.messages = switch_conversation(conv_id)
             st.rerun()
         
         st.markdown('</div>', unsafe_allow_html=True)
@@ -1039,6 +1040,35 @@ def main():
         border-radius: 12px !important;
         margin-bottom: 12px !important;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+    }
+    
+    /* === Code block styling in chat messages === */
+    .stChatMessage code {
+        background-color: #1a1a1a !important;
+        color: #e0e0e0 !important;
+        padding: 2px 6px !important;
+        border-radius: 4px !important;
+        font-family: 'Monaco', 'Menlo', 'Consolas', monospace !important;
+        font-size: 0.9em !important;
+    }
+    
+    .stChatMessage pre {
+        background-color: #1a1a1a !important;
+        border: 1px solid #333333 !important;
+        border-radius: 8px !important;
+        padding: 12px !important;
+        overflow-x: auto !important;
+        margin: 8px 0 !important;
+    }
+    
+    .stChatMessage pre code {
+        background-color: transparent !important;
+        color: #e0e0e0 !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        display: block !important;
+        white-space: pre !important;
+        line-height: 1.5 !important;
     }
     
     .stChatMessage[data-testid="user-message"] {
